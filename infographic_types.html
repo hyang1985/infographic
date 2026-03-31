@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>信息图的10种类型（咖啡主题示例）</title>
+  <!-- ECharts库 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+  <!-- Font Awesome图标库 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --card: #ffffff;
+      --text: #2f241f;
+      --muted: #6d5f57;
+      --accent: #8b5a3c;
+      --accent-2: #c08a5a;
+      --line: #e9dfd5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 16px 40px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 30px;
+    }
+    .subtitle {
+      margin: 8px 0 18px;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 4px 15px rgba(0,0,0,.08);
+      min-height: 280px;
+      transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(0,0,0,.12);
+    }
+    
+    .card h2 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .card h2 i {
+      font-size: 18px;
+      color: var(--accent-2);
+      width: 24px;
+      text-align: center;
+    }
+    .tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f0e6dc;
+      color: #7a5336;
+      font-size: 12px;
+    }
+    .demo {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .bars { margin-top: 8px; }
+    .bar { height: 10px; background: #eee2d7; border-radius: 999px; margin: 7px 0; overflow: hidden; }
+    .bar span { display: block; height: 100%; background: var(--accent); }
+
+    .steps { margin-top: 8px; padding-left: 18px; }
+    .steps li { margin: 4px 0; }
+
+    .timeline { margin-top: 10px; border-left: 3px solid var(--accent-2); padding-left: 10px; }
+    .timeline div { margin: 6px 0; }
+
+    .map { margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .map div { border-radius: 6px; text-align: center; padding: 8px 4px; font-size: 12px; background: #f4ece4; }
+    .map .hot { background: #d89d69; color: #fff; }
+
+    .compare {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .compare div { padding: 8px; border-radius: 8px; font-size: 12px; }
+    .good { background: #edf7ed; }
+    .bad { background: #fff1ee; }
+
+    .list { margin-top: 10px; padding-left: 18px; }
+
+    .flow { margin-top: 10px; font-size: 12px; }
+    .flow span { background: #f2e8de; padding: 3px 6px; border-radius: 8px; margin-right: 4px; display: inline-block; margin-bottom: 4px; }
+
+    .mini-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .mini-grid div { background: #f5eee7; border-radius: 8px; padding: 6px; font-size: 12px; text-align: center; }
+
+    .decision {
+      margin-top: 10px;
+      font-size: 12px;
+      background: #f7efe7;
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    .interactive {
+      grid-column: 2 / 3;
+      text-align: left;
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 10px;
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    footer {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* ECharts容器样式 */
+    .chart-container {
+      margin-top: 12px;
+      height: 150px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f9f6f2 0%, #faf8f5 100%);
+    }
+
+    h1 i {
+      margin-right: 10px;
+      color: var(--accent-2);
+    }
+
+    .subtitle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subtitle i {
+      color: var(--accent-2);
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .interactive { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1><i class="fas fa-chart-pie"></i>信息图的10种类型（咖啡主题示例）</h1>
+    <p class="subtitle"><i class="fas fa-coffee"></i>布局：1,2,3 / 4,5,6 / 7,8,9 / 10</p>
+
+    <section class="grid">
+      <article class="card">
+        <h2><i class="fas fa-chart-bar"></i>1. 统计型</h2><span class="tag">Statistical</span>
+        <div class="demo">示例：2025年咖啡消费偏好</div>
+        <div id="chart1" class="chart-container"></div>
+      </article>
+
+      <article class="card">
+        <h2><i class="fas fa-info-circle"></i>2. 信息型</h2><span class="tag">Informational</span>
+        <div class="demo">示例：一杯拿铁包含什么？</div>
+        <ul class="list">
+          <li><i class="fas fa-droplet"></i> 浓缩咖啡 30ml</li>
+          <li><i class="fas fa-droplet"></i> 蒸汽牛奶 150ml</li>
+          <li><i class="fas fa-droplet"></i> 奶泡 20ml</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2><i class="fas fa-stream"></i>3. 流程型</h2><span class="tag">Process</span>
+        <div class="demo">示例：手冲咖啡四步法</div>
+        <ol class="steps">
+          <li><i class="fas fa-mortar-pestle"></i> 研磨</li>
+          <li><i class="fas fa-fire"></i> 闷蒸</li>
+          <li><i class="fas fa-water"></i> 分段注水</li>
+          <li><i class="fas fa-check-circle"></i> 萃取完成</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <h2><i class="fas fa-timeline"></i>4. 时间线型</h2><span class="tag">Timeline</span>
+        <div class="demo">示例：咖啡发展里程碑</div>
+        <div id="chart4" class="chart-container"></div>
+      </article>
+
+      <article class="card">
+        <h2><i class="fas fa-map"></i>5. 地理型</h2><span class="tag">Geographic</span>
+        <div class="demo">示例：产区风味地图</div>
+        <div id="chart5" class="chart-container"></div>
+      </article>
+
+      <article class="card">
+        <h2><i class="fas fa-scale-balanced"></i>6. 对比型</h2><span class="tag">Comparison</span>
+        <div class="demo">示例：冷萃 vs 美式</div>
+        <div id="chart6" class="chart-container"></div>
+      </article>
+
+      <article class="card">
+        <h2><i class="fas fa-list-check"></i>7. 列表型</h2><span class="tag">List</span>
+        <div class="demo">示例：新手避坑清单</div>
+        <ul class="list">
+          <li><i class="fas fa-seedling"></i> 买新鲜烘焙豆</li>
+          <li><i class="fas fa-scale"></i> 使用电子秤</li>
+          <li><i class="fas fa-thermometer"></i> 控制水温 90-94°C</li>
+          <li><i class="fas fa-clipboard"></i> 记录萃取参数</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2><i class="fas fa-chart-line"></i>8. 数据可视化型</h2><span class="tag">Data Visualization</span>
+        <div class="demo">示例：一天内咖啡销量分布</div>
+        <div id="chart8" class="chart-container"></div>
+      </article>
+
+      <article class="card">
+        <h2><i class="fas fa-code-branch"></i>9. 决策树型</h2><span class="tag">Flowchart</span>
+        <div class="demo">示例：你适合哪种咖啡？</div>
+        <div id="chart9" class="chart-container"></div>
+      </article>
+
+      <article class="card interactive">
+        <h2><i class="fas fa-computer-mouse"></i>10. 交互型</h2><span class="tag">Interactive</span>
+        <div class="demo">示例：点击查看"你今日咖啡人格"</div>
+        <button class="btn" onclick="alert('你是：探索型咖啡玩家 ☕\n建议尝试：埃塞俄比亚日晒手冲')"><i class="fas fa-wand-magic-sparkles"></i> 点击生成结果</button>
+        <div class="flow" style="margin-top: 10px;">
+          <span><i class="fas fa-input-text"></i> 输入偏好</span><span><i class="fas fa-flask"></i> 动态匹配</span><span><i class="fas fa-star"></i> 个性化推荐</span>
+        </div>
+      </article>
+    </section>
+
+    <footer><i class="fas fa-lightbulb"></i> 注：本页用"咖啡"作为统一题材，演示同一主题如何对应10种信息图类型。</footer>
+  </div>
+
+  <script>
+    // 定义主题色
+    const themeColor = '#8b5a3c';
+    const accentColor = '#c08a5a';
+    const lightColor = '#f0e6dc';
+
+    // 1. 统计型 - 横向柱状图
+    const chart1 = echarts.init(document.getElementById('chart1'));
+    const option1 = {
+      backgroundColor: 'transparent',
+      grid: { left: '5%', right: '5%', top: '5%', bottom: '5%' },
+      xAxis: {
+        type: 'category',
+        data: ['美式', '拿铁', '卡布奇诺'],
+        axisLine: { lineStyle: { color: '#ddd' } },
+        axisLabel: { fontSize: 11, color: '#666' }
+      },
+      yAxis: {
+        type: 'value',
+        axisLine: { show: false },
+        splitLine: { lineStyle: { color: '#eee' } },
+        axisLabel: { fontSize: 10, color: '#999' }
+      },
+      series: [{
+        data: [78, 62, 45],
+        type: 'bar',
+        itemStyle: { color: accentColor },
+        radius: [4, 4, 0, 0],
+        showBackground: true,
+        backgroundStyle: { color: lightColor }
+      }]
+    };
+    chart1.setOption(option1);
+
+    // 4. 时间线型 - 柱状图展示
+    const chart4 = echarts.init(document.getElementById('chart4'));
+    const option4 = {
+      backgroundColor: 'transparent',
+      grid: { left: '8%', right: '5%', top: '10%', bottom: '5%' },
+      xAxis: {
+        type: 'category',
+        data: ['9世纪', '15世纪', '17世纪', '20世纪'],
+        axisLine: { lineStyle: { color: '#ddd' } },
+        axisLabel: { fontSize: 10, color: '#666' }
+      },
+      yAxis: {
+        type: 'value',
+        axisLine: { show: false },
+        splitLine: { lineStyle: { color: '#eee' } },
+        axisLabel: { fontSize: 10, color: '#999' }
+      },
+      series: [{
+        data: [1, 2, 3, 4],
+        type: 'bar',
+        itemStyle: { 
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: accentColor },
+            { offset: 1, color: themeColor }
+          ])
+        },
+        radius: [4, 4, 0, 0]
+      }]
+    };
+    chart4.setOption(option4);
+
+    // 5. 地理型 - 放射状图
+    const chart5 = echarts.init(document.getElementById('chart5'));
+    const option5 = {
+      backgroundColor: 'transparent',
+      radar: {
+        indicator: [
+          { name: '花香', max: 100 },
+          { name: '醇厚', max: 100 },
+          { name: '酸度', max: 100 },
+          { name: '整体评分', max: 100 }
+        ],
+        axisLine: { lineStyle: { color: ['#c3b1a8'] } },
+        splitLine: { lineStyle: { color: ['#e8dfd5', '#e8dfd5'] } },
+        splitArea: { areaStyle: { color: ['transparent'] } },
+        axisLabel: { fontSize: 10, color: '#999' }
+      },
+      series: [{
+        name: '埃塞俄比亚',
+        value: [95, 65, 70, 85],
+        areaStyle: { color: 'rgba(192, 138, 90, 0.3)' },
+        lineStyle: { color: accentColor },
+        itemStyle: { color: accentColor }
+      }]
+    };
+    chart5.setOption(option5);
+
+    // 6. 对比型 - 双轴柱状图
+    const chart6 = echarts.init(document.getElementById('chart6'));
+    const option6 = {
+      backgroundColor: 'transparent',
+      grid: { left: '10%', right: '10%', top: '10%', bottom: '5%' },
+      xAxis: {
+        type: 'category',
+        data: ['冷萃', '美式'],
+        axisLine: { lineStyle: { color: '#ddd' } },
+        axisLabel: { fontSize: 11, color: '#666' }
+      },
+      yAxis: {
+        type: 'value',
+        axisLine: { show: false },
+        splitLine: { lineStyle: { color: '#eee' } },
+        axisLabel: { fontSize: 10, color: '#999' }
+      },
+      series: [
+        {
+          name: '受欢迎度',
+          data: [85, 92],
+          type: 'bar',
+          itemStyle: { color: accentColor }
+        },
+        {
+          name: '风味复杂度',
+          data: [65, 88],
+          type: 'bar',
+          itemStyle: { color: themeColor }
+        }
+      ],
+      legend: { show: false }
+    };
+    chart6.setOption(option6);
+
+    // 8. 数据可视化型 - 饼图
+    const chart8 = echarts.init(document.getElementById('chart8'));
+    const option8 = {
+      backgroundColor: 'transparent',
+      series: [{
+        type: 'pie',
+        radius: ['20%', '65%'],
+        data: [
+          { value: 45, name: '上午' },
+          { value: 25, name: '中午' },
+          { value: 20, name: '下午' },
+          { value: 10, name: '夜间' }
+        ],
+        itemStyle: {
+          borderRadius: 4,
+          borderColor: '#fff',
+          borderWidth: 2
+        }
+      }],
+      color: [accentColor, '#c09968', '#b08858', '#a07848'],
+      legend: { 
+        show: false,
+        bottom: '5%'
+      }
+    };
+    chart8.setOption(option8);
+
+    // 9. 决策树型 - Sankey图（流向图）
+    const chart9 = echarts.init(document.getElementById('chart9'));
+    const option9 = {
+      backgroundColor: 'transparent',
+      series: [{
+        type: 'sankey',
+        data: [
+          { name: '开始' },
+          { name: '拿铁' },
+          { name: '美式' },
+          { name: '手冲' }
+        ],
+        links: [
+          { source: '开始', target: '拿铁', value: 1 },
+          { source: '开始', target: '美式', value: 1 },
+          { source: '开始', target: '手冲', value: 1 }
+        ],
+        itemStyle: { borderColor: themeColor, borderWidth: 1 },
+        lineStyle: { color: 'source', opacity: 0.3 }
+      }],
+      color: [themeColor, accentColor, '#c09968', '#b08858']
+    };
+    chart9.setOption(option9);
+
+    // 响应窗口大小变化
+    window.addEventListener('resize', function() {
+      chart1.resize();
+      chart4.resize();
+      chart5.resize();
+      chart6.resize();
+      chart8.resize();
+      chart9.resize();
+    });
+  </script>
+</body>
+</html>
